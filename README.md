@@ -1,32 +1,42 @@
-# React + TypeScript + Vite
+# SFC Rent Compass — 慶應SFC周辺 一人暮らし家賃相場ビジュアライザー
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+慶應義塾大学 湘南藤沢キャンパス（SFC）周辺で一人暮らしを検討する方向けの、インタラクティブ家賃相場ビジュアライゼーションツールです。
 
-Currently, two official plugins are available:
+## 主な機能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **インタラクティブ家賃マップ（Leaflet）**
+  - SFCを中心に周辺12エリア（遠藤・湘南ライフタウン・秋葉台・湘南台・六会日大前・長後・善行・辻堂・藤沢・茅ヶ崎・いずみ野・立場）の家賃相場をヒートマップカラーで可視化
+  - **自転車通学圏内リング**：許容する自転車時間（5〜35分）や「電動アシスト自転車」のON/OFFに応じて、地図上の圏内リングがリアルタイムに変化
+- **リアルタイム条件シミュレーター**
+  - 通学スタイル（自転車圏内 / バス1本 / 電車通学OK / すべて）
+  - 間取り（1R / 1K / 1DK・1LDK）、築年数、駅徒歩
+  - こだわり設備（バス・トイレ別、2口コンロ・システムキッチン、独立洗面台、室内洗濯機置場、オートロック/2階以上、宅配ボックス、ネット無料）
+  - **交通費込み「実質月額」モード**：SFC通学で意外と見落としがちなバス・電車定期代を加味した実質負担額で比較可能
+  - SFC生タイプ別プリセット（コスパ最強自転車派 / SFC王道バランス / 自炊＆設備こだわり派 / 湘南＆都心アクセス重視）
+- **トレードオフ分析（Recharts）**
+  - 「通学時間 × 月額コスト」散布図（予算上限・通学上限の基準線付き）
+  - 「家賃 ＋ 通学定期代」の積み上げ棒グラフ
+- **エリア横並び比較 ＆ 条件コスト内訳**
+  - 気になるエリアを最大3つまでピン留めして家賃・定期代・実質月額・初期費用目安・坂道レベル・生活スコアを比較
+  - 各設備条件を外した場合の年間節約額をひと目で確認
 
-## React Compiler
+## 起動方法
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+ビルド：
+
+```bash
+npm run build
+```
+
+## 技術スタック
+
+- React 19 + TypeScript + Vite
+- Tailwind CSS v4
+- Leaflet（インタラクティブマップ）
+- Recharts（散布図・積み上げ棒グラフ）
+- Lucide React（アイコン）
