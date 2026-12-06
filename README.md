@@ -2,6 +2,9 @@
 
 慶應義塾大学 湘南藤沢キャンパス（SFC）周辺で一人暮らしを検討する方向けの、インタラクティブ家賃相場ビジュアライゼーションツールです。
 
+- **公開URL**: https://sfc.soynyuu.com
+- **ホスティング**: Cloudflare Workers (Static Assets) + GitHub Actions CI/CD
+
 ## 主な機能
 
 - **インタラクティブ家賃マップ（Leaflet）**
@@ -27,11 +30,22 @@ npm install
 npm run dev
 ```
 
-ビルド：
+ビルド / デプロイ：
 
 ```bash
 npm run build
+npm run deploy # Cloudflare Workers (sfc.soynyuu.com) へデプロイ
 ```
+
+## CI/CD (GitHub Actions)
+
+`.github/workflows/ci-cd.yml` により以下が自動実行されます：
+- **PR / Push時**: `npm run lint` および `npm run build`
+- **`main` ブランチへのPush時**: Cloudflare Workers (`sfc.soynyuu.com`) へ自動デプロイ
+
+自動デプロイを有効にするには、GitHubリポジトリの Secrets に以下を設定してください：
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN`（Workers Scripts: Edit 権限を持つAPIトークン）
 
 ## 技術スタック
 
