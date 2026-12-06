@@ -26,13 +26,15 @@ interface TradeoffChartProps {
 const CATEGORY_COLORS: Record<ComputedAreaResult['area']['category'], string> = {
   campus_bike: '#10b981', // emerald
   bus_hub: '#0284c7', // sky
-  train_commute: '#8b5cf6', // violet
+  train_commute: '#64748b', // slate
+  dorm: '#7c3aed', // violet
 };
 
 const CATEGORY_LABELS: Record<ComputedAreaResult['area']['category'], string> = {
   campus_bike: '自転車・徒歩圏',
   bus_hub: 'バス直通ハブ',
   train_commute: '電車＋バス通学',
+  dorm: 'SFC公式寮・推薦寮',
 };
 
 interface ScatterPoint {

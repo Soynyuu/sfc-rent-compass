@@ -19,6 +19,10 @@ export type SortKey = 'effectiveRent' | 'rent' | 'commute' | 'recommended';
 
 export type ViewTab = 'map' | 'charts' | 'compare';
 
+export type HousingKind = 'rental' | 'official_dorm' | 'recommended_dorm';
+
+export type DormMealPlan = 'without_meal' | 'with_meal';
+
 export interface AmenityOption {
   key: AmenityKey;
   label: string;
@@ -29,15 +33,39 @@ export interface AmenityOption {
   savingNote?: string;
 }
 
+export interface DormMeta {
+  kind: 'official_dorm' | 'recommended_dorm';
+  operator: string;
+  // 月額寮費・館費（食事別ベース、万円）
+  monthlyBaseFeeManYen: number;
+  // 管理費（月額換算、万円）
+  monthlyManagementFeeManYen: number;
+  // 朝夕2食付きプランにした場合の追加月額（万円、選択不可なら0）
+  mealPlanDeltaManYen: number;
+  hasMealPlanOption: boolean;
+  mealNote: string;
+  // 水道光熱費・ネットの扱い
+  utilitiesNote: string;
+  // 初期費用目安（入寮費・保証金等、家具家電付き、万円）
+  initialCostManYen: number;
+  // 部屋タイプ・設備
+  roomSpec: string;
+  bathToiletType: string;
+  kitchenType: string;
+  genderRestriction?: string;
+  furnitureIncluded: boolean;
+}
+
 export interface AreaData {
   id: string;
   name: string;
   subLabel: string;
   lat: number;
   lng: number;
-  category: 'campus_bike' | 'bus_hub' | 'train_commute';
+  housingKind: HousingKind;
+  category: 'campus_bike' | 'bus_hub' | 'train_commute' | 'dorm';
   lines: string[];
-  // ベース1K家賃（万円：標準設備・築年数指定なし・駅徒歩10分前後）
+  // ベース1K家賃（一般賃貸のみ使用。寮の場合は dormMeta を使用）
   baseRent1K: number;
   // エリア固有のばらつき幅（±万円）
   rentSpread: number;
@@ -73,6 +101,7 @@ export interface AreaData {
   cons: string[];
   sfcTip: string;
   searchKeyword: string;
+  dormMeta?: DormMeta;
 }
 
 export interface FilterState {
@@ -86,23 +115,26 @@ export interface FilterState {
   stationWalk: StationWalk;
   maxBudgetManYen: number;
   includeCommuteCost: boolean;
+  showDorms: boolean;
+  dormMealPlan: DormMealPlan;
 }
 
 export interface CostBreakdownItem {
   label: string;
   amount: number;
-  type: 'base' | 'layout' | 'amenity' | 'age' | 'walk' | 'transit';
+  type: 'base' | 'layout' | 'amenity' | 'age' | 'walk' | 'transit' | 'dorm_mgmt' | 'dorm_meal';
 }
 
 export interface ComputedAreaResult {
   area: AreaData;
-  estimatedRent: number; // 推定家賃中央値（万円）
+  isDorm: boolean;
+  estimatedRent: number; // 推定家賃中央値（寮の場合は寮費＋管理費＋食事プラン、万円）
   minRent: number; // 推定下限（万円）
   maxRent: number; // 推定上限（万円）
   monthlyCommuteCost: number; // 選択モードに応じた月間交通費（万円）
   effectiveMonthlyCost: number; // 家賃 + 交通費（万円）
   displayCost: number; // includeCommuteCost に応じた表示用月額（万円）
-  initialCostEstimate: number; // 初期費用目安（家賃×4.5ヶ月 + 引っ越し目安）
+  initialCostEstimate: number; // 初期費用目安（一般賃貸：家賃×4.5ヶ月 / 寮：入寮費+保証金）
   activeCommuteMinutes: number; // 選択した通学モードでの所要時間
   activeCommuteLabel: string;
   isWithinBikeRange: boolean;

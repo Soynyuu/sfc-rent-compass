@@ -141,12 +141,19 @@ export function RentMap({ results, filters, selectedAreaId, onSelectArea }: Rent
     for (const item of results) {
       const isSelected = item.area.id === selectedAreaId;
       const isMuted = !item.isRecommendedMatch;
-      const color = getRentColor(item.displayCost, isMuted);
+      const color = getRentColor(item.displayCost, isMuted, item.area.housingKind);
 
       const scale = isSelected ? 'scale(1.12)' : 'scale(1)';
       const ringShadow = isSelected
         ? `0 0 0 3px rgba(2, 132, 199, 0.35), 0 8px 20px rgba(15, 23, 42, 0.22)`
         : `0 4px 12px rgba(15, 23, 42, 0.14)`;
+
+      const dormTag =
+        item.area.housingKind === 'official_dorm'
+          ? `<span style="background:#7c3aed;color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:4px;margin-bottom:2px;">公式寮</span>`
+          : item.area.housingKind === 'recommended_dorm'
+            ? `<span style="background:#4f46e5;color:#fff;font-size:8px;font-weight:800;padding:1px 4px;border-radius:4px;margin-bottom:2px;">推薦寮</span>`
+            : '';
 
       const badgeHtml = `
         <div style="
@@ -164,6 +171,7 @@ export function RentMap({ results, filters, selectedAreaId, onSelectArea }: Rent
           opacity: ${isMuted && !isSelected ? '0.68' : '1'};
           white-space: nowrap;
         ">
+          ${dormTag}
           <div style="
             font-size: 10px;
             font-weight: 700;
@@ -238,6 +246,12 @@ export function RentMap({ results, filters, selectedAreaId, onSelectArea }: Rent
             <span className="h-2.5 w-2.5 rounded-full bg-rose-500" />
             7.9万〜
           </span>
+          {filters.showDorms && (
+            <span className="flex items-center gap-1 text-violet-700">
+              <span className="h-2.5 w-2.5 rounded-full bg-violet-600" />
+              公式寮・推薦寮
+            </span>
+          )}
           <span className="flex items-center gap-1 text-slate-400">
             <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
             条件外

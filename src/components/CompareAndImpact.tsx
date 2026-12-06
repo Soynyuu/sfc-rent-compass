@@ -188,12 +188,36 @@ export function CompareAndImpact({
               </thead>
               <tbody className="divide-y divide-slate-100">
                 <tr>
-                  <td className="p-3 font-semibold text-slate-600">条件反映・推定家賃</td>
+                  <td className="p-3 font-semibold text-slate-600">住まい種別</td>
+                  {pinnedResults.map((r) => (
+                    <td key={r.area.id} className="p-3">
+                      {r.area.housingKind === 'official_dorm' ? (
+                        <span className="inline-block rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-800">
+                          慶應公式寮
+                        </span>
+                      ) : r.area.housingKind === 'recommended_dorm' ? (
+                        <span className="inline-block rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-bold text-indigo-800">
+                          慶應推薦寮
+                        </span>
+                      ) : (
+                        <span className="inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-bold text-sky-800">
+                          一般賃貸
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3 font-semibold text-slate-600">月額住居費 / 寮費</td>
                   {pinnedResults.map((r) => (
                     <td key={r.area.id} className="tabular-nums p-3 text-base font-extrabold text-sky-700">
                       {r.estimatedRent.toFixed(1)}万円
                       <div className="text-[10px] font-normal text-slate-400">
-                        ({r.minRent.toFixed(1)}〜{r.maxRent.toFixed(1)}万)
+                        {r.isDorm
+                          ? r.area.dormMeta?.hasMealPlanOption && filters.dormMealPlan === 'with_meal'
+                            ? '管理費・朝夕2食込'
+                            : '管理費込み'
+                          : `(${r.minRent.toFixed(1)}〜${r.maxRent.toFixed(1)}万)`}
                       </div>
                     </td>
                   ))}
@@ -222,6 +246,28 @@ export function CompareAndImpact({
                   {pinnedResults.map((r) => (
                     <td key={r.area.id} className="tabular-nums p-3 font-bold text-slate-700">
                       約{r.initialCostEstimate.toFixed(0)}万円
+                      <div className="text-[10px] font-normal text-slate-400">
+                        {r.isDorm ? '家具家電付き（敷礼不要）' : '別途 家具家電約15万円'}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="p-3 font-semibold text-slate-600">設備・食事の特徴</td>
+                  {pinnedResults.map((r) => (
+                    <td key={r.area.id} className="p-3 text-slate-700">
+                      {r.isDorm && r.area.dormMeta ? (
+                        <div className="space-y-0.5 text-[11px]">
+                          <div className="font-semibold text-violet-900">{r.area.dormMeta.bathToiletType}</div>
+                          <div className="text-slate-500">{r.area.dormMeta.mealNote}</div>
+                        </div>
+                      ) : (
+                        <div className="text-[11px] text-slate-500">
+                          指定条件（{LAYOUT_CONFIG[filters.layout].label}
+                          {filters.amenities.bathToiletSeparate ? '・バストイレ別' : ''}
+                          {filters.amenities.kitchen2Burner ? '・2口キッチン' : ''}）で算出
+                        </div>
+                      )}
                     </td>
                   ))}
                 </tr>

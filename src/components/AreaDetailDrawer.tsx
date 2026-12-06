@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   Bike,
+  Building2,
   Check,
   CheckCircle2,
   Copy,
@@ -9,6 +10,7 @@ import {
   Mountain,
   Plus,
   TrainFront,
+  Utensils,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ComputedAreaResult, FilterState } from '../types/housing';
@@ -51,6 +53,18 @@ export function AreaDetailDrawer({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">
+            {area.housingKind === 'official_dorm' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-violet-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <Building2 className="h-3 w-3" />
+                慶應公式寮
+              </span>
+            )}
+            {area.housingKind === 'recommended_dorm' && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                <Building2 className="h-3 w-3" />
+                慶應推薦寮
+              </span>
+            )}
             <h3 className="text-lg font-extrabold text-slate-900">{area.name}</h3>
             {result.isRecommendedMatch ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
@@ -99,13 +113,23 @@ export function AreaDetailDrawer({
       {/* Price KPI cards */}
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-3">
-          <div className="text-[11px] font-semibold text-sky-800">条件反映・推定家賃相場</div>
+          <div className="text-[11px] font-semibold text-sky-800">
+            {result.isDorm
+              ? filters.dormMealPlan === 'with_meal' && area.dormMeta?.hasMealPlanOption
+                ? '月額合計（管理費・2食込）'
+                : '月額合計（寮費＋管理費）'
+              : '条件反映・推定家賃相場'}
+          </div>
           <div className="tabular-nums mt-1 text-2xl font-extrabold text-sky-950">
             {result.estimatedRent.toFixed(1)}
             <span className="ml-0.5 text-xs font-bold">万円/月</span>
           </div>
           <div className="tabular-nums mt-0.5 text-[11px] text-sky-700/80">
-            相場レンジ：{result.minRent.toFixed(1)}〜{result.maxRent.toFixed(1)}万円
+            {result.isDorm
+              ? area.dormMeta?.furnitureIncluded
+                ? '家具家電付き（購入費節約）'
+                : '寮規定料金ベース'
+              : `相場レンジ：${result.minRent.toFixed(1)}〜${result.maxRent.toFixed(1)}万円`}
           </div>
         </div>
 
@@ -116,7 +140,7 @@ export function AreaDetailDrawer({
             <span className="ml-0.5 text-xs font-bold">万円/月</span>
           </div>
           <div className="tabular-nums mt-0.5 text-[11px] text-amber-800/80">
-            定期代目安：{result.monthlyCommuteCost === 0 ? '0円（自転車/徒歩）' : `+${result.monthlyCommuteCost.toFixed(2)}万円`}
+            定期代目安：{result.monthlyCommuteCost === 0 ? '0円（徒歩/自転車）' : `+${result.monthlyCommuteCost.toFixed(2)}万円`}
           </div>
         </div>
 
@@ -126,9 +150,46 @@ export function AreaDetailDrawer({
             約{result.initialCostEstimate.toFixed(0)}
             <span className="ml-0.5 text-xs font-bold">万円</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-500">家賃約4.5ヶ月分（敷礼・仲介等）</div>
+          <div className="mt-0.5 text-[11px] text-slate-500">
+            {result.isDorm
+              ? '入寮費・保証金（家具家電付・敷礼不要）'
+              : '家賃約4.5ヶ月分（別途 家具家電購入費）'}
+          </div>
         </div>
       </div>
+
+      {/* Dorm-specific specs */}
+      {result.isDorm && area.dormMeta && (
+        <div className="mt-4 rounded-xl border border-violet-200/80 bg-violet-50/40 p-3.5 text-xs">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-bold text-violet-950">
+              <Utensils className="h-3.5 w-3.5 text-violet-600" />
+              寮・推薦寮スペック詳細（{area.dormMeta.operator}）
+            </span>
+            {area.dormMeta.genderRestriction && (
+              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                {area.dormMeta.genderRestriction}
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="rounded-lg bg-white/80 p-2 border border-violet-100">
+              <span className="font-semibold text-slate-500">居室・水回り：</span>
+              <span className="font-medium text-slate-800">
+                {area.dormMeta.roomSpec} / {area.dormMeta.bathToiletType}
+              </span>
+            </div>
+            <div className="rounded-lg bg-white/80 p-2 border border-violet-100">
+              <span className="font-semibold text-slate-500">キッチン・食事：</span>
+              <span className="font-medium text-slate-800">{area.dormMeta.mealNote}</span>
+            </div>
+            <div className="rounded-lg bg-white/80 p-2 border border-violet-100 sm:col-span-2">
+              <span className="font-semibold text-slate-500">光熱費・ネット：</span>
+              <span className="font-medium text-slate-800">{area.dormMeta.utilitiesNote}</span>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Commute & Hill info */}
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">

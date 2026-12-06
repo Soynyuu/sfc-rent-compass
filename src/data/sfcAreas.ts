@@ -104,8 +104,10 @@ export const DEFAULT_FILTERS: FilterState = {
   },
   buildingAge: 'any',
   stationWalk: 'any',
-  maxBudgetManYen: 7.5,
+  maxBudgetManYen: 8.5,
   includeCommuteCost: false,
+  showDorms: true,
+  dormMealPlan: 'without_meal',
 };
 
 export interface FilterPreset {
@@ -217,7 +219,7 @@ export const FILTER_PRESETS: FilterPreset[] = [
 ];
 
 // 2025-2026年市場相場（SUUMO / LIFULL HOME'S / アットホーム / SFC周辺不動産動向）をベースにした基準データ
-export const SFC_AREAS: AreaData[] = [
+const RAW_RENTAL_AREAS: Omit<AreaData, 'housingKind'>[] = [
   {
     id: 'endo-campus',
     name: '遠藤・SFC徒歩圏',
@@ -699,3 +701,8 @@ export const SFC_AREAS: AreaData[] = [
     searchKeyword: '立場駅 1K 賃貸',
   },
 ];
+
+export const SFC_AREAS: AreaData[] = RAW_RENTAL_AREAS.map((area) => ({
+  ...area,
+  housingKind: 'rental' as const,
+}));

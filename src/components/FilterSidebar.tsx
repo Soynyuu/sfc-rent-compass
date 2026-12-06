@@ -1,6 +1,7 @@
 import {
   Bath,
   Bike,
+  Building2,
   Bus,
   ChefHat,
   Clock,
@@ -9,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
   TrainFront,
+  Utensils,
   Wallet,
   Zap,
 } from 'lucide-react';
@@ -231,7 +233,7 @@ export function FilterSidebar({
           <input
             type="range"
             min={4.5}
-            max={11.0}
+            max={13.5}
             step={0.1}
             value={filters.maxBudgetManYen}
             onChange={(e) => onChange({ ...filters, maxBudgetManYen: Number(e.target.value) })}
@@ -239,9 +241,9 @@ export function FilterSidebar({
           />
           <div className="mt-0.5 flex justify-between text-[10px] text-slate-400">
             <span>4.5万</span>
-            <span>6.5万</span>
-            <span>8.5万</span>
-            <span>11.0万</span>
+            <span>7.5万</span>
+            <span>10.5万</span>
+            <span>13.5万</span>
           </div>
         </div>
 
@@ -259,6 +261,60 @@ export function FilterSidebar({
             className="mt-0.5 h-4 w-4 shrink-0 rounded border-amber-300 text-amber-600"
           />
         </label>
+
+        {/* SFC Dorms & Recommended Dorms */}
+        <div className="rounded-xl border border-violet-200/80 bg-violet-50/50 p-3 space-y-2.5">
+          <label className="flex cursor-pointer items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-violet-600" />
+              <div>
+                <div className="text-xs font-bold text-violet-950">SFC公式寮・推薦寮を比較に含める</div>
+                <div className="text-[10px] leading-snug text-violet-800/80">
+                  湘南藤沢国際学生寮・ドーミー（湘南台/湘南藤沢）を地図・グラフ・比較表に表示
+                </div>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={filters.showDorms}
+              onChange={(e) => onChange({ ...filters, showDorms: e.target.checked })}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-violet-300 text-violet-600"
+            />
+          </label>
+
+          {filters.showDorms && (
+            <div className="border-t border-violet-200/60 pt-2">
+              <div className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-violet-900">
+                <Utensils className="h-3 w-3 text-violet-600" />
+                推薦寮（ドーミー）の食事プラン
+              </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...filters, dormMealPlan: 'without_meal' })}
+                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition ${
+                    filters.dormMealPlan === 'without_meal'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-violet-800 hover:bg-violet-50'
+                  }`}
+                >
+                  食事別（住居費）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChange({ ...filters, dormMealPlan: 'with_meal' })}
+                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition ${
+                    filters.dormMealPlan === 'with_meal'
+                      ? 'border-violet-600 bg-violet-600 text-white'
+                      : 'border-violet-200 bg-white text-violet-800 hover:bg-violet-50'
+                  }`}
+                >
+                  朝夕2食付き (+約2.2万)
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Layout */}

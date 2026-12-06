@@ -2,6 +2,7 @@ import {
   ArrowUpDown,
   BarChart3,
   Bike,
+  Building2,
   Bus,
   Compass,
   Map as MapIcon,
@@ -26,6 +27,7 @@ import {
   SFC_AREAS,
   STATION_WALK_CONFIG,
 } from './data/sfcAreas';
+import { SFC_DORMS } from './data/sfcDorms';
 import type { FilterState, SortKey, ViewTab } from './types/housing';
 import { computeAreaResult, getRentColor, sortResults } from './utils/rentCalculator';
 
@@ -35,16 +37,21 @@ export function App() {
   const [selectedAreaId, setSelectedAreaId] = useState<string>('shonandai');
   const [pinnedAreaIds, setPinnedAreaIds] = useState<string[]>([
     'shonandai',
-    'shonan-lifetown',
-    'tsujido',
+    'dorm-sfc-international',
+    'dorm-shonan-fujisawa',
   ]);
   const [activeTab, setActiveTab] = useState<ViewTab>('map');
   const [sortKey, setSortKey] = useState<SortKey>('recommended');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
+  const activeItems = useMemo(
+    () => (filters.showDorms ? [...SFC_AREAS, ...SFC_DORMS] : SFC_AREAS),
+    [filters.showDorms]
+  );
+
   const computedResults = useMemo(
-    () => SFC_AREAS.map((area) => computeAreaResult(area, filters)),
-    [filters]
+    () => activeItems.map((area) => computeAreaResult(area, filters)),
+    [activeItems, filters]
   );
 
   const sortedResults = useMemo(
@@ -165,7 +172,9 @@ export function App() {
             <div className="text-[11px] font-semibold text-slate-500">条件にマッチするエリア</div>
             <div className="tabular-nums mt-1 flex items-baseline gap-1">
               <span className="text-2xl font-extrabold text-sky-700">{matchedResults.length}</span>
-              <span className="text-xs font-semibold text-slate-400">/ {SFC_AREAS.length} エリア</span>
+              <span className="text-xs font-semibold text-slate-400">
+                / {activeItems.length} {filters.showDorms ? '候補（寮含む）' : 'エリア'}
+              </span>
             </div>
           </div>
 
@@ -315,23 +324,29 @@ export function App() {
                 <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm lg:p-5">
                   <div className="mb-3 flex items-center justify-between">
                     <h2 className="text-sm font-extrabold text-slate-900">
-                      全12エリア 相場一覧（クリックで詳細表示）
+                      全{activeItems.length}候補 相場一覧（{filters.showDorms ? '一般賃貸＋SFC公式寮・推薦寮' : '一般賃貸'}）
                     </h2>
                     <span className="text-[11px] text-slate-500">
-                      {filters.includeCommuteCost ? '※交通費込み実質月額' : '※推定家賃相場（月額）'}
+                      {filters.includeCommuteCost ? '※交通費込み実質月額' : '※推定家賃 / 寮費（月額）'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
                     {sortedResults.map((item) => {
                       const isSelected = item.area.id === selectedAreaId;
-                      const color = getRentColor(item.displayCost, !item.isRecommendedMatch);
+                      const color = getRentColor(
+                        item.displayCost,
+                        !item.isRecommendedMatch,
+                        item.area.housingKind
+                      );
                       const CategoryIcon =
-                        item.area.category === 'campus_bike'
-                          ? Bike
-                          : item.area.category === 'bus_hub'
-                            ? Bus
-                            : TrainFront;
+                        item.area.category === 'dorm'
+                          ? Building2
+                          : item.area.category === 'campus_bike'
+                            ? Bike
+                            : item.area.category === 'bus_hub'
+                              ? Bus
+                              : TrainFront;
 
                       return (
                         <button
@@ -342,14 +357,20 @@ export function App() {
                             isSelected
                               ? 'border-sky-600 bg-sky-50/50 ring-2 ring-sky-500/20'
                               : item.isRecommendedMatch
-                                ? 'border-slate-200 bg-white hover:border-sky-300 hover:shadow-xs'
+                                ? item.isDorm
+                                  ? 'border-violet-200 bg-violet-50/20 hover:border-violet-400 hover:shadow-xs'
+                                  : 'border-slate-200 bg-white hover:border-sky-300 hover:shadow-xs'
                                 : 'border-slate-200/70 bg-slate-50/70 opacity-75 hover:opacity-100'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <CategoryIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                                <CategoryIcon
+                                  className={`h-3.5 w-3.5 shrink-0 ${
+                                    item.isDorm ? 'text-violet-600' : 'text-slate-400'
+                                  }`}
+                                />
                                 <span className="truncate text-sm font-extrabold text-slate-900">
                                   {item.area.name}
                                 </span>
@@ -380,7 +401,11 @@ export function App() {
                               {item.area.tags.slice(0, 2).map((tag) => (
                                 <span
                                   key={tag}
-                                  className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600"
+                                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                                    item.isDorm
+                                      ? 'bg-violet-100/80 text-violet-800'
+                                      : 'bg-slate-100 text-slate-600'
+                                  }`}
                                 >
                                   {tag}
                                 </span>
